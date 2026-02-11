@@ -98,7 +98,12 @@ export function clipboardCopyDOMSelectionOrFallback(containerElement: HTMLElemen
 
   _cleanElementForCopy(div);
   const cleanedHtml = div.innerHTML;
-  const cleanedText = _getInnerTextFromFloatingElement(div, fallbackText);
+
+  // For full-container copy (button click): use raw source text (preserves markdown syntax)
+  // For selection copy: extract from DOM since we don't have source markdown for the subset
+  const cleanedText = hasSelectionInContainer
+    ? _getInnerTextFromFloatingElement(div, fallbackText)
+    : fallbackText;
 
   // Write both HTML and plain text to clipboard
   const htmlBlob = new Blob([cleanedHtml], { type: 'text/html' });
